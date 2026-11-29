@@ -32,6 +32,9 @@ export default function AdminPage() {
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
   const [busyId, setBusyId] = useState("");
+  const [selectedUserId, setSelectedUserId] = useState("");
+  const [earningAmount, setEarningAmount] = useState("");
+  const [earningDescription, setEarningDescription] = useState("");
 
   async function loadRequests() {
     if (!user) {
@@ -96,6 +99,41 @@ export default function AdminPage() {
     setBusyId("");
   }
 
+  async function addEarning() {
+    const targetUserId = selectedUserId || users[0]?.id;
+    const amount = Number(earningAmount);
+
+    if (!targetUserId) {
+      setMessage("Please select a creator.");
+      return;
+    }
+
+    if (!Number.isFinite(amount) || amount <= 0 || Math.round(amount * 100) !== amount * 100) {
+      setMessage("Enter a valid amount with up to 2 decimal places.");
+      return;
+    }
+
+    setBusyId("earning");
+    setMessage("");
+
+    const { error } = await supabase.rpc("admin_add_wallet_earning", {
+      p_user_id: targetUserId,
+      p_amount: amount,
+      p_description: earningDescription.trim() || null
+    });
+
+    if (error) {
+      setMessage(error.message);
+    } else {
+      setMessage("Earning successfully added to creator wallet.");
+      setEarningAmount("");
+      setEarningDescription("");
+      await loadRequests();
+    }
+
+    setBusyId("");
+  }
+
   return (
     <main style={{ maxWidth: 900, margin: "0 auto", padding: 20 }}>
       <h1>🛡️ NEW WORLD Admin Dashboard</h1>
@@ -134,7 +172,54 @@ export default function AdminPage() {
             ))}
           </section>
 
-          <section style={{ marginTop: 32 }}>
+
+          <section style={{ marginTop: 32, border: "1px solid #888", borderRadius: 12, padding: 16 }}>
+            <h2>➕ Add Creator Earnings</h2>
+            <p>Manually add an approved earning to a creator wallet.</p>
+
+            <label>Choose Creator</label>
+            <select
+              value={selectedUserId || users[0]?.id || ""}
+              onChange={(e) => setSelectedUserId(e.target.value)}
+              style={{ display: "block", width: "100%", padding: 10, margin: "8px 0 14px" }}
+            >
+              {users.map(item => (
+                <option key={item.id} value={item.id}>
+                  {item.display_name || item.email || item.id} ({item.role})
+                </option>
+              ))}
+            </select>
+
+            <label>Amount (USD)</label>
+            <input
+              type="number"
+              min="0.01"
+              step="0.01"
+              value={earningAmount}
+              onChange={(e) => setEarningAmount(e.target.value)}
+              placeholder="Example: 1.00"
+              style={{ display: "block", width: "100%", padding: 10, margin: "8px 0 14px" }}
+            />
+
+            <label>Description (optional)</label>
+            <input
+              type="text"
+              value={earningDescription}
+              onChange={(e) => setEarningDescription(e.target.value)}
+              placeholder="Admin Added Earning"
+              style={{ display: "block", width: "100%", padding: 10, margin: "8px 0 14px" }}
+            />
+
+            <button
+              disabled={busyId === "earning" || users.length === 0}
+              onClick={addEarning}
+              style={{ padding: 12, background: "#16834a", color: "white", border: 0, borderRadius: 7 }}
+            >
+              {busyId === "earning" ? "Adding..." : "Add Earning"}
+            </button>
+          </section>
+
+<section style={{ marginTop: 32 }}>
             <h2>💰 Withdrawal Requests</h2>
 
             {items.length === 0 && (
