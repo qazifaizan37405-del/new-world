@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/components/AuthProvider";
 import AdminVideoManagement from "@/components/AdminVideoManagement";
+import AdminAnalytics from "@/components/AdminAnalytics";
 
 type Withdrawal = {
   id: string;
@@ -220,7 +221,9 @@ export default function AdminPage() {
             </button>
           </section>
 
-<AdminVideoManagement />
+<AdminAnalytics />
+
+          <AdminVideoManagement />
 
           <section style={{ marginTop: 32 }}>
             <h2>💰 Withdrawal Requests</h2>
