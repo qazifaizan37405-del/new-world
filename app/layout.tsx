@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { AuthProvider } from "@/components/AuthProvider";
-import Header from "@/components/Header";
-import BottomNav from "@/components/BottomNav";
-import SideMenu from "@/components/SideMenu";
+import AppShell from "@/components/AppShell";
 
 export const metadata: Metadata = {
   title: "NEW WORLD — Watch • Create • Share",
@@ -13,12 +11,12 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
+      <head>
+        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8099546512562803" crossOrigin="anonymous"></script>
+      </head>
       <body>
         <AuthProvider>
-          <Header />
-          <SideMenu />
-          {children}
-          <BottomNav />
+          <AppShell>{children}</AppShell>
         </AuthProvider>
       </body>
     </html>
