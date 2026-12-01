@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 
 const items = [
   { label: "Home", icon: "⌂", href: "/" },
@@ -11,13 +12,31 @@ const items = [
 ];
 
 export default function BottomNav() {
+  const [collapsed, setCollapsed] = useState(false);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setCollapsed(true), 5000);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  function handleIconClick(e: React.MouseEvent) {
+    if (collapsed) {
+      e.preventDefault();
+      setCollapsed(false);
+    }
+  }
+
   return (
-    <nav className="portal-nav" aria-label="Main navigation">
+    <nav
+      className={`portal-nav ${collapsed ? "nw-nav-collapsed" : ""}`}
+      aria-label="Main navigation"
+    >
       {items.map((item) => (
         <Link
           key={item.href}
           href={item.href}
           className="portal-item"
+          onClick={handleIconClick}
           aria-label={item.label}
           title={item.label}
         >

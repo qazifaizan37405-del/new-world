@@ -4,8 +4,8 @@ import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
 import Header from "@/components/Header";
-import BottomNav from "@/components/BottomNav";
 import SideMenu from "@/components/SideMenu";
+import BottomNav from "@/components/BottomNav";
 
 const publicPages = [
   "/login",

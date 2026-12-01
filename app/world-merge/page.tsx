@@ -198,7 +198,7 @@ export default function WorldMergePage() {
     setMessage("Uploading your video...");
 
     const extension = clipFile.name.split(".").pop() || "mp4";
-    const filePath = `${user.id}/world-merge/${crypto.randomUUID()}.${extension}`;
+    const filePath = `${user.id}/world-merge/${`${Date.now()}-${Math.random().toString(36).slice(2)}`}.${extension}`;
 
     const { error: uploadError } = await supabase.storage
       .from("videos")

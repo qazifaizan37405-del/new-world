@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/components/AuthProvider";
@@ -20,6 +20,7 @@ export default function WatchPage() {
   const [subscribed, setSubscribed] = useState(false);
   const [text, setText] = useState("");
   const [message, setMessage] = useState("");
+  const viewRecorded = useRef(false);
 
   async function load() {
     const { data } = await supabase.from("videos").select("*, profiles!videos_user_id_fkey(display_name, avatar_url)").eq("id", id).maybeSingle();
@@ -39,7 +40,14 @@ export default function WatchPage() {
       setLikedComments([]);
     }
     if (user && data) {
-      await supabase.from("watch_history").upsert({ user_id: user.id, video_id: id, watched_at: new Date().toISOString() }, { onConflict: "user_id,video_id" });
+      const { error: historyError } = await supabase.from("watch_history").upsert(
+        { user_id: user.id, video_id: id, watched_at: new Date().toISOString() },
+        { onConflict: "user_id,video_id" }
+      );
+      if (historyError) {
+        console.error("Watch history save failed:", historyError);
+        setMessage("History save error: " + historyError.message);
+      }
       const [{ data: like }, { data: sub }] = await Promise.all([
         supabase.from("likes").select("video_id").eq("video_id", id).eq("user_id", user.id).maybeSingle(),
         supabase.from("subscriptions").select("channel_id").eq("subscriber_id", user.id).eq("channel_id", data.user_id).maybeSingle(),
@@ -47,7 +55,22 @@ export default function WatchPage() {
       setLiked(!!like); setSubscribed(!!sub);
     }
   }
-  useEffect(() => { void load(); }, [id, user?.id]);
+  useEffect(() => {
+    viewRecorded.current = false;
+    void load();
+  }, [id, user?.id]);
+
+  async function recordView() {
+    if (!user || viewRecorded.current) return;
+    viewRecorded.current = true;
+    const { error } = await supabase.rpc("record_video_view", {
+      p_video_id: id,
+    });
+    if (error) {
+      viewRecorded.current = false;
+      console.error("Could not record video view:", error.message);
+    }
+  }
 
   async function toggleLike() {
     if (!user) { setMessage("Log in to like videos."); return; }
@@ -72,7 +95,18 @@ export default function WatchPage() {
 
   if (!video) return <main className="page"><div className="empty">Loading video or video not found…</div></main>;
   return <main className="page watch-page"><div className="watch-layout"><section>
-    <video className="player" controls autoPlay playsInline muted poster={video.thumbnail_url ?? undefined} src={video.video_url} />
+    <video
+      className="player"
+      controls
+      autoPlay
+      playsInline
+      muted
+      poster={video.thumbnail_url ?? undefined}
+      src={video.video_url}
+      onTimeUpdate={(e) => {
+        if (e.currentTarget.currentTime >= 10) void recordView();
+      }}
+    />
     <h1 className="watch-title">{video.title}</h1>
     <p className="muted">{video.views} views · {new Date(video.created_at).toLocaleString()}</p>
     <div className="actions">

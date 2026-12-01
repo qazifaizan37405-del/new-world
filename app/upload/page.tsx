@@ -57,7 +57,7 @@ export default function UploadPage() {
 
     try {
       const ext = file.name.split(".").pop()?.toLowerCase() || "mp4";
-      const path = `${user.id}/${crypto.randomUUID()}.${ext}`;
+      const path = `${user.id}/${`${Date.now()}-${Math.random().toString(36).slice(2)}`}.${ext}`;
       await uploadWithProgress(file, path, session.access_token, setProgress);
       const { data: publicData } = supabase.storage.from("videos").getPublicUrl(path);
 
@@ -65,7 +65,7 @@ export default function UploadPage() {
 
       if (thumbnail) {
         const imageExt = thumbnail.name.split(".").pop()?.toLowerCase() || "jpg";
-        const imagePath = `${user.id}/${crypto.randomUUID()}.${imageExt}`;
+        const imagePath = `${user.id}/${`${Date.now()}-${Math.random().toString(36).slice(2)}`}.${imageExt}`;
         const { error: imageError } = await supabase.storage
           .from("thumbnails")
           .upload(imagePath, thumbnail, {
